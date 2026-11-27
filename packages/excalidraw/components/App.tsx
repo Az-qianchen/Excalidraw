@@ -695,10 +695,11 @@ class App extends React.Component<AppProps, AppState> {
   /**
    * 遮罩多边形编辑的本地撤销栈。遮罩编辑器打开时，Ctrl/Cmd+Z
    * 只从这里恢复遮罩点，避免尚未应用的临时点位进入全局历史记录。
+   * （public：App.selectionTool 在指针按下时写入）
    */
-  private maskPointHistory: GlobalPoint[][] = [];
-  private maskDragPointIndex: number = -1;
-  private maskDragPoints: GlobalPoint[] | null = null;
+  public maskPointHistory: GlobalPoint[][] = [];
+  public maskDragPointIndex: number = -1;
+  public maskDragPoints: GlobalPoint[] | null = null;
 
   /** 魔法抠图图像数据缓存 */
   private magicWandImageData: ImageData | null = null;

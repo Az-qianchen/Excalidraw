@@ -82,6 +82,9 @@ import { snapDraggedElements, snapResizingElements } from "../snapping";
 
 import { selectGroupsForSelectedElements } from "./App.selection";
 
+import { MaskEditor } from "../mask-editor";
+
+import type { GlobalPoint } from "@excalidraw/math";
 import type React from "react";
 import type { PointerDownState } from "../types";
 import type App from "./App";
@@ -327,6 +330,67 @@ export class AppSelectionTool {
           pointerDownState.hit.element?.id !== this.app.state.croppingElementId
         ) {
           this.app.finishImageCropping();
+        }
+
+        // fork: 遮罩编辑模式下，点击添加/拖拽遮罩点（合并上游时此块曾丢失）
+        if (this.app.state.maskingElementId) {
+          const x = pointerDownState.origin.x;
+          const y = pointerDownState.origin.y;
+          const zoom = this.app.state.zoom.value;
+
+          // 检查是否点击了现有顶点
+          const pointIndex = MaskEditor.getPointUnderCursor(
+            this.app.state.maskingPoints,
+            x,
+            y,
+            zoom,
+          );
+
+          if (pointIndex >= 0) {
+            this.app.maskPointHistory.push([...this.app.state.maskingPoints]);
+            this.app.maskDragPointIndex = pointIndex;
+            this.app.maskDragPoints = [...this.app.state.maskingPoints];
+            this.app.setState({
+              selectedMaskPointIndex: pointIndex,
+              isMasking: true,
+            });
+          } else {
+            // 检查是否点击了中点
+            const midpointIndex = MaskEditor.getMidpointUnderCursor(
+              this.app.state.maskingPoints,
+              x,
+              y,
+              zoom,
+            );
+
+            if (midpointIndex >= 0) {
+              const newPoint = pointFrom<GlobalPoint>(x, y);
+              this.app.maskPointHistory.push([...this.app.state.maskingPoints]);
+              const nextPoints = MaskEditor.insertPoint(
+                this.app.state.maskingPoints,
+                midpointIndex,
+                newPoint,
+              );
+              this.app.maskDragPointIndex = midpointIndex;
+              this.app.maskDragPoints = nextPoints;
+              this.app.setState({
+                maskingPoints: nextPoints,
+                selectedMaskPointIndex: midpointIndex,
+                isMasking: true,
+              });
+            } else {
+              const newPoint = pointFrom<GlobalPoint>(x, y);
+              this.app.maskPointHistory.push([...this.app.state.maskingPoints]);
+              this.app.setState({
+                maskingPoints: MaskEditor.addPoint(
+                  this.app.state.maskingPoints,
+                  newPoint,
+                ),
+                selectedMaskPointIndex: null,
+              });
+            }
+          }
+          return false;
         }
 
         if (pointerDownState.hit.element) {

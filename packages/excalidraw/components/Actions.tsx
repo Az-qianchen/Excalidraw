@@ -585,6 +585,8 @@ const CombinedExtraActions = ({
     !appState.magicWandElementId &&
     targetElements.length === 1 &&
     isImageElement(targetElements[0]);
+  // fork: 魔法抠图入口（紧凑/移动端面板此前遗漏，导致无法进入抠图）
+  const showMagicWandAction = showMaskEditorAction;
   const isOpen = appState.openPopup === "compactOtherProperties";
 
   if (!predicates.showExtraActions) {
@@ -651,6 +653,7 @@ const CombinedExtraActions = ({
                   {predicates.linkSingleOnly && renderAction("hyperlink")}
                   {predicates.cropEditor && renderAction("cropEditor")}
                   {showMaskEditorAction && renderAction("maskEditor")}
+                  {showMagicWandAction && renderAction("magicWand")}
                   {showDuplicate && renderAction("duplicateSelection")}
                   {showDelete && renderAction("deleteSelectedElements")}
                   <ImageFiltersButton
